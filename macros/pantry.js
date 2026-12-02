@@ -1,21 +1,22 @@
 const RANDOM_INGREDIENT_TABLE = "sKStLRxDOy1yZkuJ";
 
-function findSkillByFuid(fuid) {
-    return actor.items.find(item => item.system?.fuid === fuid);
+function findSkillLevelByFuid(fuid) {
+    const skillEntry = actor.items.find(item => item.type === 'skill' && item.system?.fuid === fuid);
+    return skillEntry ? skillEntry.system.level.value : skillEntry;
 }
 
 const prompts = [
     '<div>How many ingredients do you want to draw for?</div>'
 ];
 
-const cooking = findSkillByFuid('cooking');
-if (cooking) {
-    prompts.push(`<div><strong>Cooking</strong>: ${cooking.system.level.value}</div>`);
+const cookingSl = findSkillLevelByFuid('cooking');
+if (cookingSl) {
+    prompts.push(`<div><strong>Cooking</strong>: ${cookingSl}</div>`);
 }
 
-const travelingCook = findSkillByFuid('traveling-cook');
-if (travelingCook) {
-    prompts.push(`<div><strong>Traveling Cook</strong>: ${travelingCook.system.level.value * 2}</div>`);
+const travelingCookSl = findSkillLevelByFuid('traveling-cook');
+if (travelingCookSl) {
+    prompts.push(`<div><strong>Traveling Cook</strong>: ${travelingCookSl * 2}</div>`);
 }
 
 prompts.push('<input name="drawCount" type="number" min="1" max="35" step="1" autofocus />')
