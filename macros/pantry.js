@@ -1,33 +1,65 @@
-const RANDOM_INGREDIENT_TABLE = "sKStLRxDOy1yZkuJ";
+import { sl } from "../src/characters";
 
-function findSkillLevelByFuid(fuid) {
-    const skillEntry = actor.items.find(item => item.type === 'skill' && item.system?.fuid === fuid);
-    return skillEntry ? skillEntry.system.level.value : skillEntry;
-}
+try {
+  const ingredientTasteTable = game.tables.find(
+    (table) => table.name === "Ingredient Taste",
+  );
+  if (!ingredientTasteTable) {
+    ui.notifications.error(`Cannot find "Ingredient Taste" table`);
+  }
 
-const prompts = [
-    '<div>How many ingredients do you want to draw for?</div>'
-];
+  const options = [];
 
-const cookingSl = findSkillLevelByFuid('cooking');
-if (cookingSl) {
-    prompts.push(`<div><strong>Cooking</strong>: ${cookingSl}</div>`);
-}
+  const cookingSl = sl("cooking");
+  const travelingCookSl = sl("traveling-cook");
 
-const travelingCookSl = findSkillLevelByFuid('traveling-cook');
-if (travelingCookSl) {
-    prompts.push(`<div><strong>Traveling Cook</strong>: ${travelingCookSl * 2}</div>`);
-}
+  if (travelingCookSl) {
+    options.push({
+      value: `${travelingCookSl * 2}`,
+      label: `Traveling Cook (SL ${travelingCookSl})`,
+    });
+  }
+  if (cookingSl) {
+    options.push({ value: `${cookingSl}`, label: `Cooking (SL ${cookingSl})` });
+  }
+  options.push({ value: `0`, label: `Other` });
+  options[0].selected = true;
 
-prompts.push('<input name="drawCount" type="number" min="1" max="35" step="1" autofocus />')
+  const form = [
+    foundry.applications.fields.createFormGroup({
+      label: "Source",
+      input: foundry.applications.fields.createSelectInput({
+        name: "count",
+        options: options,
+      }),
+    }).outerHTML,
+    foundry.applications.fields.createFormGroup({
+      label: "Other Amount",
+      input: foundry.applications.fields.createNumberInput({
+        name: "countother",
+        min: 1,
+        max: 99,
+        step: 1,
+        type: "number",
+        value: 1
+      }),
+    }).outerHTML,
+  ];
 
-const result = await foundry.applications.api.DialogV2.input({
+  const result = await foundry.applications.api.DialogV2.input({
     window: { title: "Draw Ingredients" },
-    content: prompts.join('\n'),
+    content: form.join("\n"),
     ok: {
-        label: "Draw"
+      label: "Draw",
+    },
+  });
+  if (result) {
+    const { count, countother } = result;
+    const finalAmount = parseInt(count) || countother;
+    if (finalAmount > 0) {
+      await ingredientTasteTable.drawMany(finalAmount);
     }
-});
-if (result && parseInt(result.drawCount) > 0) {
-    await game.tables.get(RANDOM_INGREDIENT_TABLE).drawMany(parseInt(result.drawCount));
+  }
+} catch (e) {
+  ui.notifications.error(e.message);
 }
