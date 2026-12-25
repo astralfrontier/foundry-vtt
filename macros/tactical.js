@@ -1,4 +1,4 @@
-import { forEveryPc, resource } from "../src/characters";
+import { pcs, resource } from "../src/characters";
 import { AFFINITY_LEVELS, AFFINITY_NAMES, affinityLevels } from "../src/affinities";
 import { tableHtml } from "../src/html";
 
@@ -31,7 +31,7 @@ function colorForBreakpoint(breakpoint, resource) {
 
 const affRows = [];
 const rsRows = [];
-forEveryPc(actor => {
+pcs().forEach(actor => {
     const affData = affinityLevels(actor);
     const affRow = [
       {label: actor.name},
